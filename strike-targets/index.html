@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Strike targets</title>
+<meta name="claude:search" content="Golf iron strike calculator for launch monitor users. Enter or paste TrackMan numbers and it finds the attack angle, low point, dynamic loft and impact height that give the most good contact for your own low-point and arc-depth misses. Dark turf-green tool with a swing arc drawing and a good, thin and fat strike map.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f3325;--deep:#0a2419;--line:#2f5b48;--ink:#f6f8f1;--soft:#b9cfc0;--hit:#f5e663;--good:#7fc995;--thin:#8fa8f5;--fat:#cf8a4c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big,.t b{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,46px);font-weight:700}h2{font-size:26px;font-weight:600}h3{font-size:19px;font-weight:600}
+p{margin:0;max-width:68ch}.soft{color:var(--soft)}small{font-size:14px;color:var(--soft)}
+.band{padding:28px max(4vw,16px)}.in{max-width:1240px;margin:auto;display:grid;gap:22px}
+.deep{background:var(--deep)}
+.head{display:flex;flex-wrap:wrap;gap:14px 32px;justify-content:space-between;align-items:end}
+.big{font-size:clamp(64px,12vw,104px);font-weight:700;color:var(--hit);line-height:.9}
+.top,.two{display:grid;gap:26px}
+.targets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 22px}
+.t{border-top:1px solid var(--line);padding-top:10px}.t b{display:block;font-size:32px;font-weight:600}.t span{display:block;font-size:14px;color:var(--soft)}
+svg,canvas{display:block;width:100%}canvas{cursor:crosshair;touch-action:pan-y}
+svg text{font:500 13px Barlow,sans-serif;fill:var(--ink)}
+.ax{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
+.fields{display:grid;gap:18px 32px}
+.f label{display:flex;justify-content:space-between;gap:10px;font-weight:500}.f output{color:var(--hit);font-weight:600;white-space:nowrap}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--hit)}
+select,textarea,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid #6c9581;border-radius:6px;min-height:44px;padding:8px 14px}
+select{width:100%}textarea{width:100%;min-height:150px;font-size:16px}
+button{cursor:pointer}button:hover{border-color:var(--hit)}button.go{background:var(--hit);color:#17271d;border-color:var(--hit);font-weight:600}
+button[aria-pressed=true]{background:var(--ink);color:#0f3325}
+:focus-visible{outline:3px solid var(--hit);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 8px 10px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}th{font-weight:500;color:var(--soft);font-size:14px}
+summary{cursor:pointer;min-height:44px;font-weight:600;padding-top:8px}details p{margin-bottom:12px}
+@media(min-width:680px){.fields{grid-template-columns:1fr 1fr}.targets{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1000px){.two{grid-template-columns:1fr 1fr;gap:44px}.fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){td,th{font-size:14px;padding-right:6px}}
+</style></head><body>
+<main>
+<section class="band"><div class="in">
+ <div class="head"><div><h1>Strike targets</h1><p class="soft" id="src"></p></div>
+ <div class="row"><button id="p-low" data-p="low">Low point moves</button><button id="p-dep" data-p="dep">Depth moves</button><button id="p-both" data-p="both">Both move</button></div></div>
+ <div class="two">
+  <div class="top"><div><div class="big" id="pct"></div><p id="why" aria-live="polite"></p></div>
+  <svg id="arc" height="230" role="img" aria-label="Side view of the target swing arc, ball and turf"></svg></div>
+  <div style="align-content:start;display:grid;gap:8px"><h2>How far you can miss</h2>
+  <p id="room" class="soft"></p>
+  <div class="ax"><span>Arc higher, 12 mm</span><span id="pick" aria-live="polite">Tap the map</span></div>
+  <canvas id="map" height="260" role="img" aria-label="Map of strike result by low-point shift and arc depth shift"></canvas>
+  <div class="ax"><span>Low point 5 in back</span><span>5 in forward</span></div>
+  <small>Vertical: arc higher at the top, 12 mm lower at the bottom. The ring covers about 86% of your swings.</small></div>
+ </div>
+ <h2>Numbers to chase</h2>
+ <div class="targets" id="targets"></div>
+</div></section>
+
+<section class="band deep"><div class="in">
+ <h2>Your swing now</h2>
+ <div class="fields" id="fields"></div>
+ <div class="fields">
+  <div class="f"><label for="lie">Lie</label><select id="lie"><option value="0">Tight lie or mat</option><option value="4">Fairway, ball sitting up a little</option><option value="10">Light rough</option></select></div>
+  <div class="f"><label for="mud">Turf allowed before the ball</label><select id="mud"><option value="1">Strict, 1 cm³</option><option value="3">Normal, 3 cm³</option><option value="6">Forgiving, 6 cm³</option></select></div>
+  <div class="f"><label for="none">Start over</label><button id="none">Reset to the example</button></div>
+ </div>
+</div></section>
+
+<section class="band"><div class="in">
+ <h2>Use your TrackMan shots</h2>
+ <p>Hit 15 or more balls with one iron, then paste the table or open the CSV. Keep the header row. It looks for attack angle, low point distance, impact height, dynamic loft and club speed.</p>
+ <textarea id="paste" aria-label="Shot data" placeholder="Attack Angle, Low Point Distance, Impact Height, Dyn. Loft, Club Speed"></textarea>
+ <div class="row"><button class="go" id="use">Use these shots</button><button id="sample">Try sample shots</button><label for="file">Open CSV</label><input type="file" id="file" accept=".csv,.txt,.tsv"></div>
+ <p id="msg" role="status"></p>
+ <div id="pickclub" hidden><label for="club">Club</label><select id="club"></select></div>
+ <div id="score"></div>
+</div></section>
+
+<section class="band deep"><div class="in">
+ <h2>How to chase them</h2>
+ <div class="two"><div><h3 id="d1h"></h3><p id="d1"></p></div><div><h3>Then retest</h3><p>Hit 15 more, paste them in and see whether the spread shrank. A smaller spread moves the target and is usually worth more than hitting a new average.</p></div></div>
+ <details><summary>How the estimate works</summary>
+ <p>The clubhead follows a circular arc. Its radius comes from your own attack angle and low point. The tool shifts that arc by your two spreads, finds where the ball meets the face, and counts a strike as good when it is at or above groove 1 and the club has cut no more turf than you allow.</p>
+ <p>It tries every attack angle from 2° to 7° down, holding your spin loft, and picks the one closest to yours that comes within half a point of the best contact.</p>
+ <p>It assumes groove 1 sits 6 mm up the face, grooves are 3.6 mm apart, the face centre is 20 mm up, and the sole cuts a 50 mm wide strip. Misses are treated as independent and normally distributed. Carry is a simple flight model at sea level with no wind. Treat the results as a guide to test, not a measurement.</p></details>
+</div></section>
+</main>
+<script>
+/*MODEL*/
+const r=21.34,IN=25.4,G1=6,GP=3.6,FC=20,W=50,rad=Math.PI/180;
+const Phi=x=>{const t=1/(1+.2316419*Math.abs(x)),d=.3989423*Math.exp(-x*x/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
+const radius=s=>Math.min(3000,Math.max(900,s.lp*IN/Math.tan(Math.max(.5,-s.aa)*rad)));
+// One strike: low point height h (mm from turf), low point moved dx (mm, + = toward target)
+function strike(c,h,dx){
+ let s=14,x,z;const xl=c.xl+dx;
+ for(let i=0;i<7;i++){x=c.px+s*c.sin;z=h+(x-xl)**2/(2*c.R);s=(c.pz-z)/c.cos}
+ let v=0;if(h<0){const w=Math.sqrt(-2*c.R*h),a=-w,b=Math.min(x-xl,w),F=u=>-h*u-u**3/(6*c.R);if(b>a)v=(F(b)-F(a))*W/1000}
+ return{s,z,v,groove:(s-G1)/GP+1}}
+function setup(S,aa){const dl=S.dl-S.aa+aa,R=radius(S),sin=Math.sin(dl*rad),cos=Math.cos(dl*rad),px=-r*cos;
+ return{aa,dl,R,sin,cos,px,pz:S.lie+r*(1-sin),xl:px+14*sin+R*Math.tan(-aa*rad)}}
+const kind=(k,mud)=>k.s< -8?'miss':k.s<G1?'thin':k.v>mud?'fat':'good';
+function solve(f){let a=-45,b=45;for(let i=0;i<24;i++){const m=(a+b)/2;f(m)?b=m:a=m}return(a+b)/2}
+// Depth limits for a set of low-point shifts, reused for every arc depth
+function limits(S,c){const o=[];let sum=0;for(let i=-12;i<=12;i++){const q=i/4,w=Math.exp(-q*q/2),dx=q*S.sl*IN;sum+=w;
+ o.push([w,solve(h=>strike(c,h,dx).s<G1),solve(h=>strike(c,h,dx).v<=S.mud)])}
+ return h=>{let g=0,t=0,f=0;for(const[w,hi,lo]of o){const H=Phi((hi-h)/S.sd),L=Phi((lo-h)/S.sd);t+=w*(1-H);g+=w*Math.max(0,H-L);f+=w*Math.min(H,L)}return{g:g/sum,t:t/sum,f:f/sum}}}
+function best(S){const all=[];for(let a=-20;a>=-70;a--){const c=setup(S,a/10),p=limits(S,c);let m={g:-1};for(let h=-16;h<=14;h+=.25){const q=p(h);if(q.g>m.g)m={...q,h}}all.push({...m,aa:a/10,c})}
+ const top=Math.max(...all.map(o=>o.g)),ok=all.filter(o=>o.g>=top-.005);
+ const pick=ok.reduce((a,b)=>Math.abs(b.aa-S.aa)<Math.abs(a.aa-S.aa)?b:a);
+ const near=all.filter(o=>o.g>=top-.015&&Math.abs(o.aa-pick.aa)<=1);
+ return{...pick,lo:Math.min(...near.map(o=>o.aa)),hi:Math.max(...near.map(o=>o.aa)),now:limits(S,setup(S,S.aa))(S.h)}}
+function carry(cs,aa,dl){const sl=dl-aa,bs=cs*1.47*Math.cos(sl*rad),la=dl-.19*sl,rpm=Math.min(11000,183*cs*Math.sin(sl*rad));
+ let v=bs*.44704,x=0,y=0,vx=v*Math.cos(la*rad),vy=v*Math.sin(la*rad),dt=.01,w=rpm*Math.PI/30;const k=.5*1.225*Math.PI*.02134**2/.04593;
+ for(let i=0;i<1500&&(y>=0);i++){v=Math.hypot(vx,vy);const sp=w*.02134/v,cd=.21+.30*sp,cl=Math.min(.32,.06+.95*sp);
+ const ax=-k*v*(cd*vx+cl*vy),ay=-9.81+k*v*(cl*vx-cd*vy);vx+=ax*dt;vy+=ay*dt;x+=vx*dt;y+=vy*dt;w*=1-dt/25}
+ return{yd:x*1.09361,bs,la,rpm}}
+const norm=s=>s.toLowerCase().replace(/[^a-z]/g,'');
+const COL={aa:/^(attackangle|attackang|aoa)/,lp:/^(lowpointdistance|lowpointdist|lowpoint(?!h|s))/,ih:/^impactheight/,dl:/^(dynamicloft|dynloft)/,cs:/^(clubspeed|clubheadspeed)/,club:/^club(type|name)?$/};
+function parse(txt){
+ const lines=txt.split(/\r?\n/).filter(l=>l.trim()&&!/^sep=/i.test(l));let hi=lines.findIndex(l=>/attack/i.test(l));if(hi<0)return{err:'No attack angle column found. Include the header row.'};
+ const H=lines[hi],D=H.includes('\t')?'\t':H.includes(';')?';':',';
+ const cut=l=>{const o=[];let c='',q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===D&&!q){o.push(c.trim());c=''}else c+=ch}o.push(c.trim());return o};
+ const head=cut(H),ix={},unit={};for(const k in COL)ix[k]=head.findIndex(h=>COL[k].test(norm(h.replace(/[\[(].*/,''))));
+ if(ix.aa<0)return{err:'No attack angle column found. Include the header row.'};
+ const nx=cut(lines[hi+1]||''),hasU=nx.length>1&&!/\d/.test(nx[ix.aa]||'');
+ for(const k in ix)unit[k]=((head[ix[k]]||'').match(/[\[(](.*?)[\])]/)?.[1]||(hasU?nx[ix[k]]:'')||'').toLowerCase().replace(/[\[\]()]/g,'');
+ const num=(c,k)=>{if(ix[k]<0)return null;let t=c[ix[k]]||'';if(D!==',')t=t.replace(',','.');const m=t.match(/[-+−]?\d*\.?\d+/);if(!m)return null;
+  let v=+m[0].replace('−','-');const u=unit[k]||t.slice(m.index+m[0].length).trim().toLowerCase();
+  if(k==='lp'){if(/^mm/.test(u))v/=25.4;else if(/^cm/.test(u))v/=2.54;else if(/^m/.test(u))v*=39.37;else if(/^(ft|feet)/.test(u))v*=12}
+  if(k==='ih'){if(/^in|"/.test(u))v*=25.4;else if(/^cm/.test(u))v*=10}
+  if(k==='cs'){if(/^m\/?s|mps/.test(u))v*=2.23694;else if(/^k/.test(u))v*=.621371}
+  return v};
+ const shots=[];for(const l of lines.slice(hi+1)){const c=cut(l),aa=num(c,'aa');if(aa===null||/^(average|avg|mean|consistency|std)/i.test(c[0]))continue;
+  let lp=num(c,'lp');if(lp!==null)lp=Math.abs(lp)*(aa<=0?1:-1);
+  shots.push({aa,lp,ih:num(c,'ih'),dl:num(c,'dl'),cs:num(c,'cs'),club:ix.club<0?'':c[ix.club]})}
+ return shots.length?{shots}:{err:'The header was found, but no shots under it.'}}
+const vals=(a,k)=>a.map(o=>o[k]).filter(v=>v!==null&&Number.isFinite(v)),mean=a=>a.reduce((x,y)=>x+y,0)/a.length,sdev=a=>{const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1))};
+function fit(S,shots){const n={...S},got=[];for(const k of['aa','lp','dl','cs']){const v=vals(shots,k);if(v.length)n[k]=mean(v)}
+ const R=radius(n),lp=vals(shots,'lp'),aa=vals(shots,'aa');
+ n.sl=Math.max(.2,lp.length>2?sdev(lp):sdev(aa.map(a=>R*Math.tan(-a*rad)/IN)));
+ const d=shots.filter(o=>o.ih!==null).map(o=>{const dl=(o.dl??n.dl)*rad,L=R*Math.tan(-o.aa*rad);return n.lie+r*(1-Math.sin(dl))-(FC+o.ih)*Math.cos(dl)-L*L/(2*R)});
+ const depth=d.length>2;if(depth){n.sd=Math.max(.5,sdev(d));n.h=mean(d)}
+ return{S:n,depth}}
+/*END*/
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='strike-targets-1';
+const D={cs:80,aa:-4,lp:4.8,dl:25,h:-2,sl:1.2,sd:3,lie:0,mud:3};
+let S={...D},shots=null,text='',club='',sample=false,depthOK=true,B,pt=null;
+const F=[['cs','Club speed',50,110,1,v=>v.toFixed(0)+' mph'],['aa','Attack angle',-9,-.5,.1,v=>v.toFixed(1)+'°'],['lp','Low point past impact',.5,9,.1,v=>v.toFixed(1)+' in'],['dl','Dynamic loft',12,45,.5,v=>v.toFixed(1)+'°'],['h','Arc bottom relative to turf',-14,8,.5,v=>v.toFixed(1)+' mm'],['sl','Low-point spread',.2,4,.1,v=>'±'+v.toFixed(1)+' in'],['sd','Arc depth spread',.5,10,.1,v=>'±'+v.toFixed(1)+' mm']];
+$('fields').innerHTML=F.map(([k,n,a,b,s])=>`<div class="f"><label for="${k}">${n}<output id="${k}v" for="${k}"></output></label><input type="range" id="${k}" min="${a}" max="${b}" step="${s}"></div>`).join('');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pc=v=>(100*v).toFixed(0)+'%',deg=v=>v.toFixed(1)+'°';
+const state=()=>({S,text,club,sample,pasted:$('paste').value});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state()))}catch{}};
+const cur=()=>shots?shots.filter(o=>o.club===club):[];
+function draw(){
+ const c=B.c,cv=$('map'),w=cv.clientWidth,H=260,q=Math.min(2,devicePixelRatio||1),g=cv.getContext('2d');cv.width=w*q;cv.height=H*q;cv.style.height=H+'px';g.scale(q,q);
+ const nx=41,ny=25,col={good:'#7fc995',thin:'#8fa8f5',fat:'#cf8a4c',miss:'#4a5e56'},at={};
+ for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const dx=(i-20)/4,dy=12-j,k=kind(strike(c,B.h+dy,dx*IN),S.mud);g.fillStyle=col[k];g.fillRect(i*w/nx,j*H/ny,w/nx-1,H/ny-1);const a=at[k]??=[0,0,0];a[0]+=i;a[1]+=j;a[2]++}
+ g.font='600 15px Barlow,sans-serif';g.textAlign='center';g.fillStyle='#0a2419';
+ for(const[k,n]of[['good','Good'],['thin','Thin'],['fat','Fat']])if(at[k]?.[2]>60){let x=at[k][0]/at[k][2]*w/nx,y=at[k][1]/at[k][2]*H/ny;if(k==='good')y=H/2-14;g.fillText(n,x,y)}
+ const X=v=>w/2+v*w/nx*4,Y=v=>H/2-v*H/ny;g.strokeStyle='#fff';g.lineWidth=2.5;g.beginPath();g.ellipse(X(0),Y(0),2*S.sl*w/nx*4,2*S.sd*H/ny,0,0,7);g.stroke();
+ g.fillStyle='#0a2419';g.beginPath();g.arc(X(0),Y(0),4,0,7);g.fill();
+ if(pt){g.strokeStyle='#f5e663';g.lineWidth=3;g.strokeRect(X(pt[0])-7,Y(pt[1])-7,14,14)}
+ // side view, true scale
+ const sv=$('arc'),wv=sv.clientWidth,hv=230,span=Math.max(230,c.xl+110),m=wv/span,x0=62*m,gy=hv-58,x=v=>x0+v*m,y=v=>gy-v*m;
+ const path=(h,dx)=>{let p='';for(let u=-62;u<=span-62;u+=4)p+=(p?'L':'M')+x(u).toFixed(1)+' '+y(h+(u-c.xl-dx)**2/(2*c.R)).toFixed(1);return p};
+ const k=strike(c,B.h,0),ex=c.px+k.s*c.sin,tx=u=>x(ex-u*c.sin),ty=u=>y(k.z+u*c.cos),by=S.lie+r;
+ sv.innerHTML=`<rect width="${wv}" height="${hv}" fill="#1c4c39"/><rect y="${gy}" width="${wv}" height="60" fill="#5b3d25"/><rect y="${gy}" width="${wv}" height="${Math.max(5,3*m)}" fill="#4f9a55"/>
+ <circle cx="${x(0)}" cy="${y(by)}" r="${r*m}" fill="#fff"/><path d="M${x(-r*.7)} ${y(by-r*.7)}A${r*m} ${r*m} 0 0 0 ${x(r)} ${y(by)}A${r*1.2*m} ${r*1.1*m} 0 0 1 ${x(-r*.7)} ${y(by-r*.7)}" fill="#c9d3cc"/>
+ <path d="M${tx(0)} ${ty(0)}L${tx(48)} ${ty(48)}L${tx(48)-7*m} ${ty(48)}L${tx(0)-17*m} ${ty(0)-5*m}Z" fill="#aeb9b4" stroke="#e8eeea"/>${[0,1,2,3,4,5,6,7].map(i=>{const u=G1+i*GP;return`<path d="M${tx(u)} ${ty(u)}l${-3*m} 0" stroke="#33433b"/>`}).join('')}
+ <path d="${path(B.h,0)}" fill="none" stroke="#f5e663" stroke-width="3"/>
+ <path d="M${x(c.xl)} ${y(B.h)+4}V${gy+30}" stroke="#fff"/><text x="${x(c.xl)}" y="${gy+47}" text-anchor="middle">Low point</text>
+ <text x="${wv-10}" y="24" text-anchor="end">Target</text><path d="M${wv-60} 34H${wv-14}m-7-5l7 5l-7 5" stroke="#fff" fill="none" stroke-width="2"/>`;
+}
+function windowOf(axis,dir){let i=0;const st=axis?.05:.1;for(;i<200;i++){const d=i*st*dir;if(kind(strike(B.c,B.h+(axis?0:d),axis?d*IN:0),S.mud)!=='good')break}return Math.max(0,i-1)*st}
+function calc(){
+ for(const[k,,, , ,f]of F){$(k).value=S[k];$(k+'v').textContent=f(S[k])}$('lie').value=S.lie;$('mud').value=S.mud;
+ B=best(S);const k=strike(B.c,B.h,0),R=B.c.R,lp=a=>R*Math.tan(-a*rad)/IN,a=carry(S.cs,S.aa,S.dl),b=carry(S.cs,B.aa,B.c.dl);
+ $('pct').textContent=pc(B.g);
+ const dA=B.aa-S.aa,mv=Math.abs(dA)<.15?`Your ${deg(S.aa)} attack angle already suits your misses.`:`Move attack angle from ${deg(S.aa)} to ${deg(B.aa)}, ${dA<0?'steeper':'shallower'}.`;
+ $('why').textContent=`Estimated good contact, against ${pc(B.now.g)} now. ${mv} Remaining misses: ${pc(B.t)} thin, ${pc(B.f)} fat.`;
+ const up=windowOf(0,1),dn=windowOf(0,-1),bk=windowOf(1,-1),fw=windowOf(1,1),fmt=v=>v>=9.9?'10+':v.toFixed(1);
+ $('room').textContent=`From the target swing, the arc can sit ${up.toFixed(1)} mm higher or ${dn.toFixed(1)} mm lower, or bottom out ${fmt(bk)} in back or ${fmt(fw)} in forward, and still be good.`;
+ const T=B.T={aa:[B.lo,B.hi],lp:[lp(B.hi),lp(B.lo)],dl:[B.c.dl-1.5,B.c.dl+1.5]};
+ const ihHi=strike(B.c,B.h-dn,0).s-FC;T.ih=[G1-FC,ihHi];
+ $('targets').innerHTML=[['Attack angle',deg(B.aa),`Stay between ${deg(B.hi)} and ${deg(B.lo)}`],['Low point distance',lp(B.aa).toFixed(1)+' in',`Past impact, ${T.lp[0].toFixed(1)} to ${T.lp[1].toFixed(1)} in`],['Dynamic loft',deg(B.c.dl),`Keeps your ${deg(S.dl-S.aa)} spin loft`],['Impact height',(k.s-FC).toFixed(0)+' mm',`About groove ${k.groove.toFixed(1)}; ${T.ih[0].toFixed(0)} to ${T.ih[1].toFixed(0)} mm is good`],['Arc bottom',Math.abs(B.h).toFixed(1)+' mm',`${B.h<0?'Below':'Above'} the turf, ${(k.z-B.h).toFixed(1)} mm lower than at impact`],['Launch angle',deg(b.la),`${deg(a.la)} now`],['Spin rate',(Math.round(b.rpm/50)*50).toLocaleString('en-US')+' rpm','At your club speed'],['Carry',b.yd.toFixed(0)+' yd',`${a.yd.toFixed(0)} yd now, both estimates`]].map(([n,v,d])=>`<div class="t"><span>${n}</span><b>${v}</b><span>${d}</span></div>`).join('');
+ // which spread costs more: fix each and compare
+ const gl=best({...S,sl:Math.max(.1,S.sl/2)}).g,gd=best({...S,sd:Math.max(.25,S.sd/2)}).g,low=gl>gd;
+ $('d1h').textContent=low?'Work on low point first':'Work on arc depth first';
+ $('d1').textContent=(low?`Halving your low-point spread would take you to about ${pc(gl)}; halving depth spread, ${pc(gd)}. Draw a line on the turf, or lay a towel about 4 in behind the ball, and start every divot on the target side of the ball.`:`Halving your depth spread would take you to about ${pc(gd)}; halving low-point spread, ${pc(gl)}. Brush the turf to the same depth on five practice swings, hit one ball, and check that impact height stays in its window.`);
+ const list=cur();$('src').textContent=list.length?`${sample?'Sample session':'Your session'}, ${list.length} shots. Sliders fine-tune it.`:'Example swing. Set your own numbers below, or paste your shots.';
+ score(list);draw();save()}
+function score(list){if(!list.length){$('score').innerHTML='';return}
+ const rows=[['aa','Attack angle','°'],['lp','Low point',' in'],['ih','Impact height',' mm'],['dl','Dynamic loft','°']].map(([k,n,u])=>{const v=vals(list,k);if(!v.length)return'';const[a,b]=B.T[k],ok=v.filter(x=>x>=a-.05&&x<=b+.05).length;return`<tr><td>${n}</td><td>${mean(v).toFixed(1)}${u}</td><td>${a.toFixed(1)} to ${b.toFixed(1)}</td><td>${ok} of ${v.length}</td></tr>`}).join('');
+ $('score').innerHTML=`<table><thead><tr><th>Number</th><th>Average</th><th>Window</th><th>In window</th></tr></thead><tbody>${rows}</tbody></table>`}
+function load(t,isSample,wantClub,keep){
+ const p=parse(t);if(p.err){$('msg').textContent=p.err;return}
+ const n={};p.shots.forEach(o=>n[o.club]=(n[o.club]||0)+1);const names=Object.keys(n).sort((a,b)=>n[b]-n[a]),c=n[wantClub]?wantClub:names[0],list=p.shots.filter(o=>o.club===c);
+ $('pickclub').hidden=names.length<2;$('club').innerHTML=names.map(x=>`<option value="${esc(x)}">${esc(x||'No club')} (${n[x]})</option>`).join('');$('club').value=c;
+ if(list.length<5){$('msg').textContent=`Only ${list.length} shots for this club. It needs at least 5, and 15 is better.`;shots=null;if(!keep)calc();return}
+ if(mean(vals(list,'aa'))>-.5){$('msg').textContent='These shots average level or up on the ball. This tool is for irons hit down off the turf.';shots=null;if(!keep)calc();return}
+ shots=p.shots;club=c;text=t;sample=isSample;const f=fit(S,list);if(!keep)S=f.S;
+ $('msg').textContent=`Read ${list.length} shots.`+(vals(list,'lp').length?'':' No low point column, so its spread comes from attack angle.')+(f.depth?'':' No impact height column, so arc depth still comes from the sliders.')+(list.length<15?' Fewer than 15 shots makes the spread rough.':'');pt=null;calc()}
+const preset={low:{sl:1.9,sd:1.5},dep:{sl:.5,sd:4.5},both:{sl:1.5,sd:3.5}};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{Object.assign(S,preset[b.dataset.p]);calc()});
+let raf=0;for(const[k]of F)$(k).addEventListener('input',e=>{const v=+e.target.value;
+ if(k==='aa'){const R=radius(S);S.aa=v;S.lp=Math.min(9,Math.max(.5,R*Math.tan(-v*rad)/IN))}else S[k]=v;cancelAnimationFrame(raf);raf=requestAnimationFrame(calc)});
+for(const k of['lie','mud'])$(k).onchange=e=>{S[k]=+e.target.value;if(k==='lie'&&shots)S=fit(S,cur()).S;calc()};
+$('none').onclick=()=>{S={...D};shots=null;text='';club='';sample=false;pt=null;$('paste').value='';$('msg').textContent='';$('pickclub').hidden=true;calc()};
+$('use').onclick=()=>load($('paste').value,false);$('club').onchange=e=>load(text,sample,e.target.value);$('paste').oninput=save;
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();$('paste').value=t;load(t,false);e.target.value=''};
+$('sample').onclick=()=>{let t='Club,Club Speed [mph],Attack Angle [deg],Dyn. Loft [deg],Low Point Distance [in],Impact Height [mm]\n';const z=[.3,-1.2,.8,-.4,1.6,-.7,.1,1.1,-1.8,.5,-.2,.9,-1,.6,-.5,1.3,-.1,-1.4];z.forEach((v,i)=>{const lp=5+1.5*v,aa=-Math.atan(lp/68)/rad,e=z[(i+7)%18];t+=`7 Iron,${(81+z[(i+3)%18]).toFixed(1)},${aa.toFixed(1)},${(25-.5*v).toFixed(1)},${lp.toFixed(1)}A,${(-6+2*e-1.6*v).toFixed(0)}\n`});$('paste').value=t;load(t,true)};
+$('map').onclick=e=>{const b=$('map').getBoundingClientRect(),dx=((e.clientX-b.left)/b.width-.5)*10.25,dy=(.5-(e.clientY-b.top)/b.height)*25;pt=[dx,dy];const k=strike(B.c,B.h+dy,dx*IN),n={good:'Good',thin:'Thin',fat:'Fat',miss:'Topped'}[kind(k,S.mud)];$('pick').textContent=n+(k.groove>=1?`, groove ${k.groove.toFixed(1)}`:'')+`, ${k.v.toFixed(1)} cm³ turf`;draw()};
+function start(d){let s=d&&d.S?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(s&&s.S){S={...D,...s.S};$('paste').value=s.pasted||'';if(s.text)load(s.text,s.sample,s.club,true)}calc();
+ const ro=new ResizeObserver(()=>draw());ro.observe($('map'));document.fonts?.ready.then(draw)}
+const hot=window.claude?.hot;hot?.snapshot?.(state);hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>
