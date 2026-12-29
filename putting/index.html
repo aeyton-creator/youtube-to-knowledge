@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JJ putting practice</title>
+<meta name="claude:search" content="A putting practice page built from a lesson with JJ (James Jankowski) of JJ Putting. It has a putting metronome with a swinging putter, three timed practice sessions, a score log, lesson notes on setup, grip, tempo and green reading, extra drills and a sorted list of JJ's YouTube videos. Green golf look. Also a golf putting trainer, tempo app or drill planner.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a12);--ink:light-dark(#12241a,#e9f3e8);--soft:light-dark(#4a5d50,#a9bdad);--pale:light-dark(#e3f1d8,#14291c);--line:light-dark(#b9cfb0,#31503c);--field:light-dark(#176a39,#0f4a29);--link:light-dark(#0f5e30,#8fdc9f);--red:light-dark(#c4261f,#ff8b7d);--y:#ffd84a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+h1,h2,h3{font-family:"Barlow Semi Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,50px)}h2{font-size:clamp(28px,4vw,38px);margin-bottom:10px}h3{font-size:22px}
+p{margin:0 0 12px;max-width:68ch}a{color:var(--link);text-underline-offset:3px}ul{margin:10px 0;padding-left:20px}li{margin:7px 0;max-width:66ch}
+button,input,select,textarea{font:inherit;font-size:16px;min-height:44px;border-radius:8px}
+button{cursor:pointer;border:2px solid currentColor;background:none;color:inherit;padding:6px 16px;font-weight:600}
+button.go{background:var(--y);border-color:var(--y);color:#12241a}button:disabled{opacity:.55;cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid #e0564b;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hero{background:var(--field);color:#fff}.hero .band{padding-block:clamp(22px,3vw,36px)}
+.hero button[aria-pressed=true]{background:#fff;color:#12482a;border-color:#fff}
+.hero p{margin:8px 0 0}#sc{display:block;width:100%;height:clamp(240px,38vw,520px)}
+#ctl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px 28px;align-items:center}
+#bpm{font:700 54px/1 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--y);padding:0}
+nav{display:flex;gap:22px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line)}nav a{flex:none;font-weight:600;padding:6px 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 56px}.pale{background:var(--pale)}
+.cue{font:600 21px/1.3 "Barlow Semi Condensed",sans-serif;margin-top:14px}
+.more{border-top:1px solid var(--line);padding-top:12px;margin-top:14px;color:var(--soft)}
+#blocks{list-style:none;padding:0;margin:18px 0}#blocks li{max-width:none;margin:0;border-top:1px solid var(--line)}
+#blocks button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;width:100%;padding:13px 10px}
+#blocks button:focus-visible{outline:3px solid #e0564b}#blocks [aria-current=true]{background:var(--field);color:#fff;border-radius:8px}
+#blocks b{display:block}#clock{font:700 clamp(76px,13vw,128px)/1 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+label{display:block;font-weight:600;font-size:15px}input:not([type=range]),select,textarea{width:100%;border:1px solid var(--soft);background:var(--bg);color:var(--ink);padding:9px 11px;margin-top:4px}
+#form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.w{grid-column:1/-1}
+.e{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:14px 0;border-top:1px solid var(--line)}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:5px 0}.bar i{display:block;height:100%;background:light-dark(#176a39,#69c67f)}
+.dr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 44px;margin-top:24px}.dr p{margin:6px 0}.dr small,.s{font-size:14px;color:var(--soft)}
+.v{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:11px 0;border-top:1px solid var(--line)}.v a{font-weight:600}.v p{grid-column:1/-1;margin:0;font-size:15px;color:var(--soft)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:10px;width:max-content;max-width:92vw}[hidden]{display:none!important}
+@media(max-width:820px){.two,.dr{grid-template-columns:minmax(0,1fr)}#ctl{grid-template-columns:minmax(0,1fr)}#ctl>*{grid-column:1}#play{width:100%}#form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header class="hero"><div class="band"><div class="in"><h1>JJ putting practice</h1><p>Sharp setup. Shorter, faster stroke. Even grip pressure. Aim higher, roll it through the gate.</p></div></div>
+<svg id="sc" viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Putter swinging in time with the metronome">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#8ed0e6"/><stop offset="1" stop-color="#e2f2d2"/></linearGradient><linearGradient id="gr" x2="0" y2="1"><stop stop-color="#5cb552"/><stop offset="1" stop-color="#2b8a43"/></linearGradient><linearGradient id="st"><stop stop-color="#f7fafb"/><stop offset=".5" stop-color="#aab6bd"/><stop offset="1" stop-color="#5d6a72"/></linearGradient></defs>
+<path fill="url(#sky)" d="M-900-200h2600v600h-2600z"/><path fill="#a6cfa0" d="M-900 190C-500 110-200 180 60 140S420 175 600 130 1200 180 1700 120v300h-2600z"/><path fill="#6aa870" d="M-900 220q60-70 130-20 70-80 150-10 80-60 160 10 90-70 180 0 60-60 130 5 90-65 170 5 70-50 140 5 90-75 180-5 80-55 150 5 90-70 170-5 80-50 150 5 90-60 180-5 90-60 200 10v200h-2600z"/>
+<path fill="url(#gr)" d="M-900 262Q400 214 1700 262v200h-2600z"/><path fill="#fff" opacity=".09" d="M-300 246L60 238-120 420h-600zM330 238h180l160 182H270zM760 240l260 6 520 174H1010z"/>
+<path fill="#1c5c2f" opacity=".5" d="M607 262l70 5-68 1z"/><path stroke="#fff" stroke-width="4" d="M605 263V138"/><path fill="#d9342b" d="M607 140q26 11 52 5-12 15 0 30-28 5-52-5z"/><ellipse cx="605" cy="263" rx="17" ry="4.500" fill="#143a20"/>
+<g fill="#fff" font-family="Barlow,sans-serif" font-weight="600" font-size="19" text-anchor="middle"><g id="mb"><path d="M0 338v22" stroke="#fff" stroke-width="4"/><text y="383">2 Back</text></g><text x="383" y="383">1 Start</text><g id="mt"><path d="M0 338v22" stroke="#fff" stroke-width="4"/><text y="383">3 Finish</text></g></g>
+<path id="len" stroke="#fff" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+<ellipse id="sh" cx="400" cy="337" rx="40" ry="5" fill="#0e3c1e" opacity=".45"/>
+<g id="ball"><ellipse cx="17" cy="336" rx="17" ry="4" fill="#0e3c1e" opacity=".45"/><circle cy="321" r="15" fill="#fff"/><path d="M-13 328a15 15 0 0 0 27-13 17 17 0 0 1-27 13z" fill="#c3d2cc"/></g>
+<g id="put"><path fill="url(#st)" d="M-29-90h8v420h-8z"/><path fill="#22313a" d="M-33-300h16V-15q-8 8-16 0z"/><path d="M-52 312q0-6 7-6h23q5 0 5 5v19q0 5-5 5h-23q-7 0-7-6z" fill="#33434c"/><path d="M-22 306q5 0 5 5v19q0 5-5 5z" fill="#d5dee2"/></g></svg>
+<div class="band"><div class="in" id="ctl"><div><button class="go" id="play">Start the beat</button></div>
+<div><label for="rate"><span id="bpm">92</span> beats per minute</label><input id="rate" type="range" min="80" max="110" value="92"></div>
+<div class="row" role="group" aria-label="Stroke options"><button data-ft="10">10 ft</button><button data-ft="20">20 ft</button><button data-ft="30">30 ft</button><button id="mode">Back and forth</button></div>
+<p class="w">Beep 1 starts the putter back, beep 2 is the end of the backstroke, beep 3 is the finish. Change the distance and only the stroke length changes, never the beat. 92 is JJ's published starting point (his range is high 80s to 105). <b>He set your pace in the lesson, so ask him for that number and set it here.</b></p></div></div></header>
+<nav aria-label="Sections"><a href="#practise">Practise</a><a href="#log">Score log</a><a href="#lesson">Your lesson</a><a href="#drills">More JJ drills</a><a href="#videos">Videos</a><a href="#course">On the course</a></nav>
+<main>
+<section class="band" id="practise"><div class="in"><h2>Three sessions a week, 20 to 25 minutes each</h2><div class="row" id="tabs" role="group" aria-label="Session"></div>
+<div class="two" style="align-items:center;margin-top:20px"><ol id="blocks"></ol><div><h3 id="bn"></h3><div id="clock" role="timer"></div><p id="bd"></p><div class="row"><button class="go" id="tgo">Start timer</button><button id="tre">Reset</button><button id="tnx">Next block</button></div></div></div></div></section>
+<section class="band pale" id="log"><div class="in"><h2>Score log</h2><p id="stat">Opening your saved scores…</p>
+<form id="form"><label>Date<input id="f-date" type="date" required></label><label>Session<select id="f-type"></select></label><label><span id="hl"></span><input id="f-hit" type="number" min="0" max="999" inputmode="numeric" required></label><label>Out of<input id="f-of" type="number" min="1" max="999" inputmode="numeric" required></label><label class="w">Note (optional)<input id="f-note" maxlength="300" placeholder="What did you feel or miss?"></label><div class="row w"><button class="go" id="save">Save session</button><button type="button" id="cancel" hidden>Cancel edit</button><span id="err" role="alert"></span></div></form><div id="list" style="margin-top:22px"></div></div></section>
+<section class="band" id="lesson"><div class="in"><h2>What JJ changed in your lesson</h2><p>From his four CoachNow videos, 3 June. Text under each line is extra detail JJ has published elsewhere.</p><div class="two" style="margin-top:26px">
+<article><h3>Setup: the same every time</h3><ul><li><b>Eyes over the ball.</b> Check with a mirror, or an alignment stick on the target line.</li><li><b>Neutral shaft lean.</b> Hands roughly level with the ball. Close your right eye: it should look neutral, even if it feels a touch forward.</li><li><b>Ball just forward of middle,</b> a little nearer your left foot.</li><li><b>Relaxed arms and shoulders,</b> leaning in enough to get over it.</li><li><b>Hover the putter lightly,</b> just touching the ground, to feel the weight of the head.</li><li><b>Step back and rehearse</b> at the pace you'll use. Step in only when it feels right.</li></ul><p class="cue">“Eyes over it, shaft neutral, arms soft, hover it.”</p><p class="more">Tilt from the hips more than with any other club and let your back round a little; a stiff “good posture” tightens the shoulders. Weight slightly towards the toes keeps the legs quiet. <a href="https://www.golfmonthly.com/tips/7-things-every-golfer-can-do-to-putt-better">Golf Monthly</a></p></article>
+<article><h3>Grip: trigger finger and cradle</h3><ul><li><b>Trigger finger out,</b> slightly separated from the middle finger, sitting between the pads and knuckle.</li><li><b>Other fingers underneath,</b> supporting from below, not squeezing the sides.</li><li><b>The cradle:</b> the trigger finger supports the back of the grip, behind the thumb. JJ was happy with yours once set.</li><li><b>Even force through the whole grip.</b> If one part dominates, a wrist breaks down and the face twists.</li></ul><p class="more">Palms face each other: back of the left hand to the target, back of the right hand away from it. Left thumb straight down the front; “hinge” the right hand in so the trigger finger lengthens away from the middle finger. <a href="https://www.golfmonthly.com/tips/my-favorite-putting-grip-and-a-common-misconception-to-avoid">Golf Monthly</a></p></article>
+<article><h3>Tempo: shorter and faster</h3><ul><li><b>Your biggest stroke change.</b> You were slower than the metronome, with a longer stroke than you need.</li><li><b>Same tempo on every putt.</b> Speed comes from the putter moving quicker; length changes only a little.</li><li><b>Arms swing as a unit,</b> lead wrist fairly straight. No flick.</li><li><b>Let momentum run through impact.</b> Your first try was “a little jabby” because it stopped.</li></ul><p class="more"><b>One thing to watch:</b> JJ also warns that a backstroke that is too slow <em>and</em> short makes you hit late and pull it. So shorten it only by moving it briskly. If it turns jabby, quicken the backstroke before anything else. <a href="https://www.golfmonthly.com/tips/putting-myth-harming-one-putt-potential">Golf Monthly</a></p></article>
+<article><h3>Green reading: aim higher</h3><svg viewBox="0 0 520 250" style="width:100%;display:block;margin:12px 0;border-radius:10px" role="img" aria-label="A higher start line through the gate curves into the hole; a line aimed half as high misses low"><path fill="#2f8f46" d="M0 0h520v250H0z"/><path fill="#3b9d50" d="M0 0h90v250H0zM180 0h90v250h-90zM360 0h90v250h-90z"/><path d="M50 200Q270 0 460 150" fill="none" stroke="#fff" stroke-width="5"/><path d="M50 200Q270 105 455 222" fill="none" stroke="#ffe27a" stroke-width="4" stroke-dasharray="9 8"/><circle cx="460" cy="153" r="13" fill="#12351d"/><circle cx="50" cy="200" r="9" fill="#fff"/><g fill="#d9342b" stroke="#fff" stroke-width="2"><circle cx="128" cy="124" r="6"/><circle cx="149" cy="146" r="6"/></g><g fill="#fff" font-family="Barlow,sans-serif" font-weight="600" font-size="17"><text x="72" y="104">Gate</text><text x="280" y="66">What it needs</text><text x="250" y="214" fill="#ffe27a">Your instinct</text></g></svg><ul><li><b>You aim too low.</b> JJ put your instinct at roughly half what the putt needed.</li><li><b>Pick a gate</b> a few feet in front of the ball. Two tees in practice, a spot on the course.</li><li><b>Match the pace to the gate,</b> then trust it. Don't steer towards the hole.</li></ul><p class="more">View the slope from its low side. Picture a ghost hole about two-thirds of the way there and roll the ball over it. Set the start line from the whole curve. <a href="https://www.golfmonthly.com/videos/putting-tips/pace-and-line-in-putting-77405-2">Golf Monthly</a></p></article></div></div></section>
+<section class="band pale" id="drills"><div class="in"><h2>More drills from JJ</h2><p>Not from your lesson, but his own published drills, matched to what he gave you. Add one at a time.</p><div class="dr" id="dl"></div></div></section>
+<section class="band" id="videos"><div class="in"><h2>JJ's YouTube videos, sorted for you</h2><p><b>Start with these three:</b> <a href="https://www.youtube.com/watch?v=V3rxfrwP2BM">the metronome drill</a>, <a href="https://www.youtube.com/watch?v=Rqr7GL3BMJA">Is your backstroke too slow?</a> and <a href="https://www.youtube.com/watch?v=4JJfWgLWDqQ">Do you have a perceptual bias?</a> They look closest to your tempo and under-reading.</p><p class="s">Sorted by title and, where shown, JJ's own description. The videos themselves haven't been transcribed, so no advice on this page is taken from inside them.</p><div class="two" id="vl" style="margin-top:22px"></div><p style="margin-top:24px"><a href="https://www.youtube.com/channel/UCttGV1Qm5FzfB2WGlZzssAA">JJ Putting on YouTube</a></p></div></section>
+<section class="band hero" id="course"><div class="in two"><div><h2>On the course</h2><p class="cue">Read the putt. Choose the gate. Rehearse the pace beside the ball. Step in. Roll it over the spot.</p><p>Take one thought for the round: <b>“neutral shaft”</b> or <b>“match the pace”</b>. Leave the rest on the practice green.</p></div><div><h2>Signs it's working</h2><ul><li>Setup looks identical every time in the mirror.</li><li>On video the stroke is shorter and brisker, and long putts still reach.</li><li>The putter keeps moving through impact, finishing at the target.</li><li>Breaking putts start higher and stop dying below the hole.</li><li>Most putts go through the gate. Misses are pace, not aim.</li></ul></div></div></section>
+</main><div id="toast" role="status" hidden><span id="tm"></span> <button id="undo">Undo</button></div>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const S=[
+{n:'Setup and grip',h:'3-footers holed',b:[['Setup checks',5,'Mirror or stick: eyes over the ball, shaft neutral, ball just forward of middle.'],['Grip rebuilds',5,'Take your hands off and rebuild: trigger finger, cradle, even pressure.'],['Routine reps, 3 ft',10,'Step back, rehearse the pace, step in, hover, putt. Same every time.']]},
+{n:'Tempo',h:'Putts on the beat, no jab',b:[['Metronome strokes',5,'No ball. Set the beat above to back and forth and match it exactly. If you drift slower, reset.'],['Three in a row, 6 to 10 ft',10,'Rehearse until the pace feels right, then hit three putts in a row at that pace.'],['Distance ladder, 10 / 20 / 30 ft',10,'One tempo throughout. Change only stroke length, and less than you think. Film a few face-on.']]},
+{n:'Green reading',h:'Started through the gate',b:[['Gate drill, breaking putt',15,'Set two tees a few feet ahead, higher than feels right. Roll it through and count how many start in the gate.'],['Random putts, full routine',10,'A new putt each time: read, gate, rehearse, roll.']]}];
+const D=[
+['Pace','Speed zone','Mark a zone starting six inches past the hole and about a foot deep. Every miss should stop inside it. Hitting the back edge of the hole means too much speed.','3-putting-drills-using-alignment-sticks'],
+['Pace','Shrinking ladder','You need 6 to 10 ft. Lay a stick at the far end and tees three feet short of it. Putt the first ball close to the stick, then each one slightly shorter. Count how many in a row stay in the zone.','3-putting-drills-using-alignment-sticks'],
+['Pace','Up and down a slope','Put a stick at the top and bottom of a slope, 10 ft apart, then 20 or 30. Roll to each in turn, picturing how long the ball takes. Use quicker practice strokes uphill.','7-things-every-golfer-can-do-to-putt-better'],
+['Strike and start line','Double gate','Set tees just wider than the putter head, ball in the middle. Add a second gate a putter-grip length ahead, as wide as the short side of a credit card. Through both means a centred strike, on line.','../videos/putting-tips/pace-and-line-in-putting-77405-2'],
+['Quiet wrists','Thumbs off','Take your grip, then lift both thumbs so the handle rests in your fingers. Swing back and forth, keeping handle and head moving together.','3-putting-mistakes-and-pro-solution'],
+['Arms as a unit','Palms opposed','No putter. Settle into posture, arms hanging, palms facing. Swing while keeping the gap between your hands constant. Hold an object between them if it helps.','7-things-every-golfer-can-do-to-putt-better']];
+const V=[['Tempo and pace',[
+['V3rxfrwP2BM','Putting tempo drill using a metronome','7:12'],
+['Rqr7GL3BMJA','Is your backstroke too slow??','2:44'],
+['gbgsmK77c1I','Smooth acceleration with equal stroke length','8:30','Why little or no acceleration at impact helps, with a couple of simple drills for a momentum-driven stroke.'],
+['EJjYfYKhdx4','The 2 keys to speed control','7:44','Visualise the pace, then feel it. Stroke length adjusts by itself. Uphill and downhill examples.'],
+['mTuH235Nl80','Why we want zero acceleration at impact','3:20'],
+['be8oktYXl64','Load it. Unload it. Putting timing secrets','5:44'],
+['NMh2QDrUr2c','Better distance control in putting','4:17']]],
+['Reading and breaking putts',[
+['4JJfWgLWDqQ','Do you have a perceptual bias?','7:26'],
+['ZsMnj412BbY','Is it your read, line or speed?','7:58'],
+['plK-Ik4d0uo','Stop aiming your putts at the apex!','5:21','Does your start line match your curve?'],
+['lvmHkEsLd8k','Speed and line matching drill','5:55','The more a putt breaks, the more leeway you have on line but the less on pace.'],
+['jOn4zEcYrcc','Breaking putts: speed drill','6:09'],
+['RaCaln4oveA','Sink more breaking putts: find your method','8:13'],
+['7BPb3i1c930','Struggle with fast putts? Try this!','2:13','Pick an interim target, treat it as the hole and let gravity do the rest.']]],
+['Setup, wrists and strike',[
+['1Ts96GjouvU','Set your putter first in your routine','1:19','Check whether the putter face sets your stance, or the other way round.'],
+['1DKJJmSNOFg','Stop locking your wrists: do this instead','4:50'],
+['_hCM1q5oXDY','Less wristy on short putts: the tee drill','2:53'],
+['9ZKN612lLWc','Improve connection for more consistency','1:15'],
+['6vfTAbGg1NY','Easy strike and path drill','4:00','Uses tees, and maybe a chalk line, to train the path through impact.']]],
+['Watch him coach',[
+['QDH4SizjKF4','Live putting lesson with a pro','18:24'],
+['rhamXqEhXr4','Short putts with the compass (clock) drill','11:35'],
+['UpR2aj6wLMw','The JJ multiple stroke putting drill','5:03'],
+['Bl2wArtDC7Y','Visualise putts like Tiger Woods','3:25','Paint a picture of the putt, build the feel in practice strokes, then repeat it on the ball.']]]];
+$('dl').innerHTML=D.map(d=>`<article><small>${d[0]}</small><h3>${d[1]}</h3><p>${d[2]}</p><small><a href="${new URL(d[3],'https://www.golfmonthly.com/tips/')}">JJ in Golf Monthly</a></small></article>`).join('');
+$('vl').innerHTML=V.map(g=>`<div><h3 style="margin-bottom:10px">${g[0]}</h3>${g[1].map(v=>`<div class="v"><a href="https://www.youtube.com/watch?v=${v[0]}">${v[1]}</a><span class="s">${v[2]}</span>${v[3]?`<p>${v[3]}</p>`:''}</div>`).join('')}</div>`).join('');
+$('f-type').innerHTML=S.map((s,i)=>`<option value="${i}">${s.n}</option>`).join('');
+
+// metronome
+let ac,on=false,t0=0,nb=0,tick,ft=10,loop=false,bpm=92;
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+const beep=(t,f,d=.07,g=.35)=>{const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+d)};
+const wake=()=>{ac??=new(window.AudioContext||webkitAudioContext)();return ac.resume()};
+const amp=()=>({10:95,20:125,30:155})[ft];
+const ease=x=>(1-Math.cos(Math.PI*x))/2;
+const draw=(x,bx)=>{$('put').setAttribute('transform',`translate(400 0) rotate(${-Math.asin(x/700)*57.3} -25 -380)`);$('sh').setAttribute('cx',372+x);$('ball').setAttribute('transform',`translate(${400+bx} 0)`)};
+const pose=()=>{const a=amp();$('mb').setAttribute('transform',`translate(${383-a} 0)`);$('mt').setAttribute('transform',`translate(${383+a} 0)`);$('len').setAttribute('d',`M${383-a} 349H${383+a}`)};
+const frame=()=>{if(!on)return;const a=amp();let b=Math.max(0,(ac.currentTime-t0)*bpm/60),x,bx=0;
+ if(loop){x=b<1?-a*ease(b):-a*Math.cos(Math.PI*(b-1));bx=900}
+ else{b%=6;x=b<1?-a*ease(b):b<2?-a+2*a*ease(b-1):b<3.5?a:b<4.500?a*(1-ease(b-3.5)):0;bx=b>1.5?(b<4.5?(b-1.5)*420:900):0;if(b>4.500)bx=0}
+ if(!still.matches)draw(x,bx);requestAnimationFrame(frame)};
+const sched=()=>{while(t0+nb*60/bpm<ac.currentTime+.15){const c=loop?nb%2:nb%6;if(loop||c<3)beep(Math.max(ac.currentTime,t0+nb*60/bpm),loop?[1100,800][c]:[700,900,1200][c]);nb++}};
+const begin=()=>{t0=ac.currentTime+.4;nb=0};
+const stop=()=>{on=false;clearInterval(tick);$('play').textContent='Start the beat';draw(0,0)};
+$('play').onclick=async()=>{if(on)return stop();try{await wake()}catch{return}on=true;begin();tick=setInterval(sched,40);$('play').textContent='Stop the beat';frame()};
+const ui=()=>{$('bpm').textContent=bpm;$('rate').value=bpm;document.querySelectorAll('[data-ft]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ft===ft));$('mode').setAttribute('aria-pressed',loop);pose()};
+let bt,bpmTouched=false;
+$('rate').oninput=e=>{bpm=+e.target.value;bpmTouched=true;if(on)begin();ui();clearTimeout(bt);bt=setTimeout(()=>put('settings',{kind:'settings',bpm}).catch(()=>{}),900)};
+document.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{ft=+b.dataset.ft;ui()});
+$('mode').onclick=()=>{loop=!loop;if(on)begin();ui()};draw(0,0);
+
+// timer
+let ses=0,blk=0,left=300,end=0,ti;
+const len=()=>S[ses].b[blk][1]*60;
+const show=()=>{const n=end?Math.max(0,Math.ceil((end-Date.now())/1000)):left;$('clock').textContent=Math.floor(n/60)+':'+String(n%60).padStart(2,'0');return n};
+const halt=()=>{if(end)left=show();end=0;clearInterval(ti);$('tgo').textContent=left?'Start timer':'Done'; $('tgo').disabled=!left};
+const plan=()=>{$('tabs').innerHTML=S.map((s,i)=>`<button data-s="${i}" aria-pressed="${i===ses}">${s.n}, ${s.b.reduce((a,b)=>a+b[1],0)} min</button>`).join('');$('blocks').innerHTML=S[ses].b.map((b,i)=>`<li><button data-b="${i}" aria-current="${i===blk}"><span>${b[1]} min</span><span><b>${b[0]}</b></span></button></li>`).join('');const b=S[ses].b[blk];$('bn').textContent=b[0];$('bd').textContent=b[2];$('tnx').textContent=blk<S[ses].b.length-1?'Next block':'Log this session';show()};
+const pick=(s,b)=>{end=0;ses=s;blk=b;left=len();halt();plan()};
+const run=()=>{clearInterval(ti);$('tgo').textContent='Pause';ti=setInterval(()=>{if(!show()){halt();if(ac)[0,.25,.5].forEach(d=>beep(ac.currentTime+d,1000,.2))}},250)};
+$('tgo').onclick=()=>{if(end)return halt();wake().catch(()=>{});end=Date.now()+left*1000;run()};
+$('tre').onclick=()=>pick(ses,blk);
+$('tnx').onclick=()=>{if(blk<S[ses].b.length-1)return pick(ses,blk+1);halt();if(!edit){$('f-type').value=ses;lab()}$('log').scrollIntoView();$('f-hit').focus({preventScroll:true})};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){pick(+b.dataset.s,0);$('tabs').children[ses].focus()}};
+$('blocks').onclick=e=>{const b=e.target.closest('button');if(b){pick(ses,+b.dataset.b);$('blocks').children[blk].firstChild.focus()}};
+
+// saved scores: private to each signed-in viewer, this browser if unavailable
+const K='jj-putting-v1';let rows={},db=null,base='',mode='wait',edit=null,dated=false,gone=null;
+const local=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch{return{}}},keep=o=>localStorage.setItem(K,JSON.stringify(o));
+const put=async(id,v)=>{if(mode==='db')return db.doc(base+'/'+id).set(v);const o=local();o[id]=v;keep(o);if(mode==='local'){rows=o;list()}};
+const del=async id=>{if(mode==='db')return db.doc(base+'/'+id).delete();const o=local();delete o[id];keep(o);rows=o;list()};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const lab=()=>$('hl').textContent=S[$('f-type').value].h;
+const list=()=>{if(rows.settings?.bpm&&!bpmTouched&&rows.settings.bpm!==bpm){bpm=+rows.settings.bpm||92;if(on)begin();ui()}
+ const a=Object.entries(rows).filter(([,r])=>r.kind==='session'&&S[r.type]).sort((x,y)=>y[1].date.localeCompare(x[1].date)||y[1].at-x[1].at);
+ $('stat').textContent=(a.length?a.length+(a.length===1?' session':' sessions')+' logged.':'No sessions yet. Do one today, count your putts and save the score here.')+(mode==='local'?' Saved in this browser only.':'');
+ $('list').innerHTML=a.map(([id,r])=>{const p=Math.round(100*r.hit/r.of);return`<div class="e"><div><b>${esc(new Date(r.date+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}, ${S[r.type].n}</b><div class="bar"><i style="width:${+p}%"></i></div>${S[r.type].h}: ${esc(r.hit)} of ${esc(r.of)} (${p}%)${r.note?`<div class="s">${esc(r.note)}</div>`:''}</div><div class="row"><button data-e="${esc(id)}">Edit</button><button data-d="${esc(id)}">Delete</button></div></div>`}).join('')};
+const clear=()=>{edit=null;dated=false;$('f-hit').value=$('f-of').value=$('f-note').value='';$('f-date').value=today();$('save').textContent='Save session';$('cancel').hidden=true;$('err').textContent=''};
+$('f-date').oninput=()=>dated=true;$('f-type').onchange=lab;$('cancel').onclick=clear;
+$('form').onsubmit=async e=>{e.preventDefault();const hit=+$('f-hit').value,of=+$('f-of').value;
+ if(hit>of){$('err').textContent='The score can’t be more than the number of putts.';return}
+ if(mode==='wait'){$('err').textContent='Still opening your saved scores. Try again in a moment.';return}
+ const r={kind:'session',date:edit||dated?$('f-date').value:today(),type:+$('f-type').value,hit,of,note:$('f-note').value.trim(),at:edit?rows[edit]?.at||Date.now():Date.now()};
+ $('save').disabled=true;try{await put(edit||'s'+Date.now().toString(36),r);clear()}catch{$('err').textContent='That didn’t save. Your entry is still here, so try again.'}$('save').disabled=false};
+$('list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.e||b.dataset.d,r=rows[id];if(!r)return;
+ if(b.dataset.e){edit=id;$('f-date').value=r.date;$('f-type').value=r.type;$('f-hit').value=r.hit;$('f-of').value=r.of;$('f-note').value=r.note||'';lab();$('save').textContent='Save changes';$('cancel').hidden=false;$('form').scrollIntoView({block:'center'});return}
+ try{await del(id);if(edit===id)clear();gone=[id,{...r}];$('tm').textContent='Session deleted.';$('undo').hidden=false;$('toast').hidden=false;setTimeout(()=>{if(gone?.[0]===id)$('toast').hidden=true},8000)}catch{$('err').textContent='Couldn’t delete that. Try again.'}};
+$('undo').onclick=async()=>{if(!gone)return;try{await put(...gone);gone=null;$('toast').hidden=true}catch{$('tm').textContent='Undo didn’t work. Try again.'}};
+const toLocal=()=>{if(mode==='db')return;mode='local';rows=local();list()};
+const wait=setTimeout(toLocal,10000);
+const connect=async()=>{const c=window.claude;if(!c?.use)return toLocal();const[d,u]=await Promise.all([c.use('db'),c.use('user')]);const id=d&&u&&await u.id();if(!id)return toLocal();
+ db=d;base='data/users/'+id;db.collection(base).onSnapshot(async s=>{const first=mode!=='db';clearTimeout(wait);mode='db';rows=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]));list();
+  if(first){const o=local();for(const[k,v]of Object.entries(o)){try{if(!(k==='settings'&&rows.settings&&!bpmTouched))await put(k,v);delete o[k];keep(o)}catch{break}}}},()=>{if(mode!=='db')toLocal();else $('stat').textContent='Lost the connection to your saved scores. Reload to reconnect.'})};
+// restore after a page update
+const F=['f-date','f-type','f-hit','f-of','f-note'];
+const start=d=>{if(d?.f){F.forEach((k,i)=>$(k).value=d.f[i]);edit=d.edit;dated=d.dated;ses=d.ses;blk=d.blk;left=d.left;end=d.end;ft=d.ft;loop=d.loop;if(edit){$('save').textContent='Save changes';$('cancel').hidden=false}}else clear();ui();lab();plan();if(end)run();else halt();connect().catch(toLocal)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({f:F.map(k=>$(k).value),edit,dated,ses,blk,left,end,ft,loop}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}</script></body></html>
