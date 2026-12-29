@@ -58,15 +58,15 @@ summary{cursor:pointer;min-height:44px;font-weight:600;padding-top:8px}details p
  <h2>Your swing now</h2>
  <div class="fields" id="fields"></div>
  <div class="fields">
-  <div class="f"><label for="lie">Lie</label><select id="lie"><option value="0">Tight lie or mat</option><option value="4">Fairway, ball sitting up a little</option><option value="10">Light rough</option></select></div>
+  <div class="f"><label for="lie">Lie</label><select id="lie"><option value="5">Range mat</option><option value="0">Tight lie</option><option value="4">Fairway, ball sitting up a little</option><option value="10">Light rough</option></select></div>
   <div class="f"><label for="mud">Turf allowed before the ball</label><select id="mud"><option value="1">Strict, 1 cm³</option><option value="3">Normal, 3 cm³</option><option value="6">Forgiving, 6 cm³</option></select></div>
-  <div class="f"><label for="none">Start over</label><button id="none">Reset to the example</button></div>
+  <div class="f"><label for="none">Start over</label><button id="none">Reset to my 7 iron session</button></div>
  </div>
 </div></section>
 
 <section class="band"><div class="in">
  <h2>Use your TrackMan shots</h2>
- <p>Hit 15 or more balls with one iron, then paste the table or open the CSV. Keep the header row. It looks for attack angle, low point distance, impact height, dynamic loft and club speed.</p>
+ <p>Paste a table or open a CSV, and keep the header row. The Avg and Delta rows are enough; 15 or more single shots with one iron are better. It looks for attack angle, low point distance, impact height, dynamic loft and club speed.</p>
  <textarea id="paste" aria-label="Shot data" placeholder="Attack Angle, Low Point Distance, Impact Height, Dyn. Loft, Club Speed"></textarea>
  <div class="row"><button class="go" id="use">Use these shots</button><button id="sample">Try sample shots</button><label for="file">Open CSV</label><input type="file" id="file" accept=".csv,.txt,.tsv"></div>
  <p id="msg" role="status"></p>
@@ -79,8 +79,8 @@ summary{cursor:pointer;min-height:44px;font-weight:600;padding-top:8px}details p
  <div class="two"><div><h3 id="d1h"></h3><p id="d1"></p></div><div><h3>Then retest</h3><p>Hit 15 more, paste them in and see whether the spread shrank. A smaller spread moves the target and is usually worth more than hitting a new average.</p></div></div>
  <details><summary>How the estimate works</summary>
  <p>The clubhead follows a circular arc. Its radius comes from your own attack angle and low point. The tool shifts that arc by your two spreads, finds where the ball meets the face, and counts a strike as good when it is at or above groove 1 and the club has cut no more turf than you allow.</p>
- <p>It tries every attack angle from 2° to 7° down, holding your spin loft, and picks the one closest to yours that comes within half a point of the best contact.</p>
- <p>It assumes groove 1 sits 6 mm up the face, grooves are 3.6 mm apart, the face centre is 20 mm up, and the sole cuts a 50 mm wide strip. Misses are treated as independent and normally distributed. Carry is a simple flight model at sea level with no wind. Treat the results as a guide to test, not a measurement.</p></details>
+ <p>It tries every attack angle from 2° to 7° down, holding your spin loft, and picks the one closest to yours that comes within 1.5 points of the best contact, since smaller gains are noise.</p>
+ <p>It assumes groove 1 sits 6 mm up the face, grooves are 3.6 mm apart, the face centre is 20 mm up, and the sole cuts a 50 mm wide strip. Misses are treated as independent and normally distributed. From averages alone, the Delta row is used as the spread. A range mat is assumed to hold the ball 5 mm up. Carry and spin come from a simple flight model, corrected to match your measured averages when you include them. Treat the results as a guide to test, not a measurement.</p></details>
 </div></section>
 </main>
 <script>
@@ -103,9 +103,9 @@ function limits(S,c){const o=[];let sum=0;for(let i=-12;i<=12;i++){const q=i/4,w
  o.push([w,solve(h=>strike(c,h,dx).s<G1),solve(h=>strike(c,h,dx).v<=S.mud)])}
  return h=>{let g=0,t=0,f=0;for(const[w,hi,lo]of o){const H=Phi((hi-h)/S.sd),L=Phi((lo-h)/S.sd);t+=w*(1-H);g+=w*Math.max(0,H-L);f+=w*Math.min(H,L)}return{g:g/sum,t:t/sum,f:f/sum}}}
 function best(S){const all=[];for(let a=-20;a>=-70;a--){const c=setup(S,a/10),p=limits(S,c);let m={g:-1};for(let h=-16;h<=14;h+=.25){const q=p(h);if(q.g>m.g)m={...q,h}}all.push({...m,aa:a/10,c})}
- const top=Math.max(...all.map(o=>o.g)),ok=all.filter(o=>o.g>=top-.005);
+ const top=Math.max(...all.map(o=>o.g)),ok=all.filter(o=>o.g>=top-.015);
  const pick=ok.reduce((a,b)=>Math.abs(b.aa-S.aa)<Math.abs(a.aa-S.aa)?b:a);
- const near=all.filter(o=>o.g>=top-.015&&Math.abs(o.aa-pick.aa)<=1);
+ const near=all.filter(o=>o.g>=top-.025&&Math.abs(o.aa-pick.aa)<=1);
  return{...pick,lo:Math.min(...near.map(o=>o.aa)),hi:Math.max(...near.map(o=>o.aa)),now:limits(S,setup(S,S.aa))(S.h)}}
 function carry(cs,aa,dl){const sl=dl-aa,bs=cs*1.47*Math.cos(sl*rad),la=dl-.19*sl,rpm=Math.min(11000,183*cs*Math.sin(sl*rad));
  let v=bs*.44704,x=0,y=0,vx=v*Math.cos(la*rad),vy=v*Math.sin(la*rad),dt=.01,w=rpm*Math.PI/30;const k=.5*1.225*Math.PI*.02134**2/.04593;
@@ -113,7 +113,7 @@ function carry(cs,aa,dl){const sl=dl-aa,bs=cs*1.47*Math.cos(sl*rad),la=dl-.19*sl
  const ax=-k*v*(cd*vx+cl*vy),ay=-9.81+k*v*(cl*vx-cd*vy);vx+=ax*dt;vy+=ay*dt;x+=vx*dt;y+=vy*dt;w*=1-dt/25}
  return{yd:x*1.09361,bs,la,rpm}}
 const norm=s=>s.toLowerCase().replace(/[^a-z]/g,'');
-const COL={aa:/^(attackangle|attackang|aoa)/,lp:/^(lowpointdistance|lowpointdist|lowpoint(?!h|s))/,ih:/^impactheight/,dl:/^(dynamicloft|dynloft)/,cs:/^(clubspeed|clubheadspeed)/,club:/^club(type|name)?$/};
+const COL={aa:/^(attackangle|attackang|aoa)/,lp:/^(lowpointdist|lowptdist|lowpoint(?!h|s))/,ih:/^imp(act)?height/,dl:/^(dynamicloft|dynloft)/,cs:/^(clubspeed|clubheadspeed)/,carry:/^carry(?!side)/,rpm:/^spinrate(?!diff)/,club:/^club(type|name)?$/};
 function parse(txt){
  const lines=txt.split(/\r?\n/).filter(l=>l.trim()&&!/^sep=/i.test(l));let hi=lines.findIndex(l=>/attack/i.test(l));if(hi<0)return{err:'No attack angle column found. Include the header row.'};
  const H=lines[hi],D=H.includes('\t')?'\t':H.includes(';')?';':',';
@@ -122,29 +122,38 @@ function parse(txt){
  if(ix.aa<0)return{err:'No attack angle column found. Include the header row.'};
  const nx=cut(lines[hi+1]||''),hasU=nx.length>1&&!/\d/.test(nx[ix.aa]||'');
  for(const k in ix)unit[k]=((head[ix[k]]||'').match(/[\[(](.*?)[\])]/)?.[1]||(hasU?nx[ix[k]]:'')||'').toLowerCase().replace(/[\[\]()]/g,'');
- const num=(c,k)=>{if(ix[k]<0)return null;let t=c[ix[k]]||'';if(D!==',')t=t.replace(',','.');const m=t.match(/[-+−]?\d*\.?\d+/);if(!m)return null;
+ const num=(c,k)=>{if(ix[k]<0)return null;let t=c[ix[k]]||'';t=t.replace(/(\d),(\d{3})(?!\d)/g,'$1$2').replace(',','.');const m=t.match(/[-+−]?\d*\.?\d+/);if(!m)return null;
   let v=+m[0].replace('−','-');const u=unit[k]||t.slice(m.index+m[0].length).trim().toLowerCase();
   if(k==='lp'){if(/^mm/.test(u))v/=25.4;else if(/^cm/.test(u))v/=2.54;else if(/^m/.test(u))v*=39.37;else if(/^(ft|feet)/.test(u))v*=12}
   if(k==='ih'){if(/^in|"/.test(u))v*=25.4;else if(/^cm/.test(u))v*=10}
+  const tail=t.slice(m.index+m[0].length).trim();if(k==='ih'&&/^D/i.test(tail))v=-Math.abs(v);if(k==='lp'&&/^B/i.test(tail))v=-Math.abs(v);
   if(k==='cs'){if(/^m\/?s|mps/.test(u))v*=2.23694;else if(/^k/.test(u))v*=.621371}
   return v};
- const shots=[];for(const l of lines.slice(hi+1)){const c=cut(l),aa=num(c,'aa');if(aa===null||/^(average|avg|mean|consistency|std)/i.test(c[0]))continue;
-  let lp=num(c,'lp');if(lp!==null)lp=Math.abs(lp)*(aa<=0?1:-1);
-  shots.push({aa,lp,ih:num(c,'ih'),dl:num(c,'dl'),cs:num(c,'cs'),club:ix.club<0?'':c[ix.club]})}
- return shots.length?{shots}:{err:'The header was found, but no shots under it.'}}
+ const shots=[],row=(c,aa)=>({aa,lp:num(c,'lp'),ih:num(c,'ih'),dl:num(c,'dl'),cs:num(c,'cs'),carry:num(c,'carry'),rpm:num(c,'rpm'),club:ix.club<0?'':c[ix.club]});let avg=null,delta=null;for(const l of lines.slice(hi+1)){const c=cut(l),aa=num(c,'aa');if(aa===null)continue;
+  const tag=c.slice(0,3).join(' ');if(/\b(average|avg|mean)\b/i.test(tag)){avg=row(c,aa);continue}if(/\b(delta|consistency|std)/i.test(tag)){delta=row(c,Math.abs(aa));continue}
+  const o=row(c,aa);if(o.lp!==null&&!/\d\s*[AB]$/i.test(c[ix.lp]))o.lp=Math.abs(o.lp)*(aa<=0?1:-1);shots.push(o)}
+ return shots.length||(avg&&delta)?{shots,avg,delta}:{err:'The header was found, but no shots under it.'}}
 const vals=(a,k)=>a.map(o=>o[k]).filter(v=>v!==null&&Number.isFinite(v)),mean=a=>a.reduce((x,y)=>x+y,0)/a.length,sdev=a=>{const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1))};
-function fit(S,shots){const n={...S},got=[];for(const k of['aa','lp','dl','cs']){const v=vals(shots,k);if(v.length)n[k]=mean(v)}
+// Compare the flight model with measured carry and spin, then correct by the ratio
+function tune(n,c,q){const m=carry(n.cs,n.aa,n.dl);n.kc=c?c/m.yd:1;n.kr=q?q/m.rpm:1;return n}
+// Averages and deltas only. Impact height varies with both misses, so remove the low-point part.
+function fitSum(S,a,d){const n={...S};for(const k of['aa','lp','dl','cs'])if(a[k]!==null)n[k]=a[k];const R=radius(n),T=Math.tan(-n.aa*rad);
+ n.sl=Math.max(.2,d.lp!==null?Math.abs(d.lp):R*Math.tan(d.aa*rad)/IN);const depth=a.ih!==null&&d.ih!==null;
+ if(depth){const e=Math.abs(d.ih)*Math.cos(n.dl*rad),p=T*n.sl*IN,L=R*T;n.sd=Math.max(.5,Math.sqrt(Math.max(0,e*e-p*p)));n.h=n.lie+r*(1-Math.sin(n.dl*rad))-(FC+a.ih)*Math.cos(n.dl*rad)-L*L/(2*R)}
+ return{S:tune(n,a.carry,a.rpm),depth}}
+function fit(S,shots){const n={...S};for(const k of['aa','lp','dl','cs']){const v=vals(shots,k);if(v.length)n[k]=mean(v)}
  const R=radius(n),lp=vals(shots,'lp'),aa=vals(shots,'aa');
  n.sl=Math.max(.2,lp.length>2?sdev(lp):sdev(aa.map(a=>R*Math.tan(-a*rad)/IN)));
  const d=shots.filter(o=>o.ih!==null).map(o=>{const dl=(o.dl??n.dl)*rad,L=R*Math.tan(-o.aa*rad);return n.lie+r*(1-Math.sin(dl))-(FC+o.ih)*Math.cos(dl)-L*L/(2*R)});
  const depth=d.length>2;if(depth){n.sd=Math.max(.5,sdev(d));n.h=mean(d)}
- return{S:n,depth}}
+ const cy=vals(shots,'carry'),sp=vals(shots,'rpm');return{S:tune(n,cy.length?mean(cy):0,sp.length?mean(sp):0),depth}}
 /*END*/
 </script>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='strike-targets-1';
-const D={cs:80,aa:-4,lp:4.8,dl:25,h:-2,sl:1.2,sd:3,lie:0,mud:3};
+const D={cs:80,aa:-4,lp:4.8,dl:25,h:-2,sl:1.2,sd:3,lie:5,mud:3,kc:1,kr:1};
+const MINE='Shot,Club speed [mph],Attack angle [deg],Dynamic loft [deg],Low pt dist. [in],Imp. height [mm],Spin rate [rpm],Carry [yds]\nAvg,74.1,-3.8,23.6,3.4A,2U,5597,139.2\nDelta,3.3,1.2,1.6,1.2A,4U,356,11.4\n';let sum=null;
 let S={...D},shots=null,text='',club='',sample=false,depthOK=true,B,pt=null;
 const F=[['cs','Club speed',50,110,1,v=>v.toFixed(0)+' mph'],['aa','Attack angle',-9,-.5,.1,v=>v.toFixed(1)+'°'],['lp','Low point past impact',.5,9,.1,v=>v.toFixed(1)+' in'],['dl','Dynamic loft',12,45,.5,v=>v.toFixed(1)+'°'],['h','Arc bottom relative to turf',-14,8,.5,v=>v.toFixed(1)+' mm'],['sl','Low-point spread',.2,4,.1,v=>'±'+v.toFixed(1)+' in'],['sd','Arc depth spread',.5,10,.1,v=>'±'+v.toFixed(1)+' mm']];
 $('fields').innerHTML=F.map(([k,n,a,b,s])=>`<div class="f"><label for="${k}">${n}<output id="${k}v" for="${k}"></output></label><input type="range" id="${k}" min="${a}" max="${b}" step="${s}"></div>`).join('');
@@ -175,10 +184,10 @@ function draw(){
 function windowOf(axis,dir){let i=0;const st=axis?.05:.1;for(;i<200;i++){const d=i*st*dir;if(kind(strike(B.c,B.h+(axis?0:d),axis?d*IN:0),S.mud)!=='good')break}return Math.max(0,i-1)*st}
 function calc(){
  for(const[k,,, , ,f]of F){$(k).value=S[k];$(k+'v').textContent=f(S[k])}$('lie').value=S.lie;$('mud').value=S.mud;
- B=best(S);const k=strike(B.c,B.h,0),R=B.c.R,lp=a=>R*Math.tan(-a*rad)/IN,a=carry(S.cs,S.aa,S.dl),b=carry(S.cs,B.aa,B.c.dl);
+ B=best(S);const k=strike(B.c,B.h,0),R=B.c.R,lp=a=>R*Math.tan(-a*rad)/IN,a=carry(S.cs,S.aa,S.dl),b=carry(S.cs,B.aa,B.c.dl);for(const o of[a,b]){o.yd*=S.kc;o.rpm*=S.kr}
  $('pct').textContent=pc(B.g);
- const dA=B.aa-S.aa,mv=Math.abs(dA)<.15?`Your ${deg(S.aa)} attack angle already suits your misses.`:`Move attack angle from ${deg(S.aa)} to ${deg(B.aa)}, ${dA<0?'steeper':'shallower'}.`;
- $('why').textContent=`Estimated good contact, against ${pc(B.now.g)} now. ${mv} Remaining misses: ${pc(B.t)} thin, ${pc(B.f)} fat.`;
+ const dA=B.aa-S.aa,ihN=strike(setup(S,S.aa),S.h,0).s-FC,ihT=k.s-FC,dI=ihT-ihN,mv=(Math.abs(dI)>=3?`Strike the ball about ${Math.abs(dI).toFixed(0)} mm ${dI<0?'lower':'higher'} on the face (${ihN.toFixed(0)} to ${ihT.toFixed(0)} mm impact height). `:'')+(Math.abs(dA)<.15?`Your ${deg(S.aa)} attack angle already suits your misses.`:`Move attack angle from ${deg(S.aa)} to ${deg(B.aa)}, ${dA<0?'steeper':'shallower'}.`);
+ $('why').textContent=`Estimated good contact at the targets. ${mv} Remaining misses: ${pc(B.t)} thin, ${pc(B.f)} fat. Your current average scores ${pc(B.now.g)}, but that figure swings a lot with the lie setting.`;
  const up=windowOf(0,1),dn=windowOf(0,-1),bk=windowOf(1,-1),fw=windowOf(1,1),fmt=v=>v>=9.9?'10+':v.toFixed(1);
  $('room').textContent=`From the target swing, the arc can sit ${up.toFixed(1)} mm higher or ${dn.toFixed(1)} mm lower, or bottom out ${fmt(bk)} in back or ${fmt(fw)} in forward, and still be good.`;
  const T=B.T={aa:[B.lo,B.hi],lp:[lp(B.hi),lp(B.lo)],dl:[B.c.dl-1.5,B.c.dl+1.5]};
@@ -188,13 +197,18 @@ function calc(){
  const gl=best({...S,sl:Math.max(.1,S.sl/2)}).g,gd=best({...S,sd:Math.max(.25,S.sd/2)}).g,low=gl>gd;
  $('d1h').textContent=low?'Work on low point first':'Work on arc depth first';
  $('d1').textContent=(low?`Halving your low-point spread would take you to about ${pc(gl)}; halving depth spread, ${pc(gd)}. Draw a line on the turf, or lay a towel about 4 in behind the ball, and start every divot on the target side of the ball.`:`Halving your depth spread would take you to about ${pc(gd)}; halving low-point spread, ${pc(gl)}. Brush the turf to the same depth on five practice swings, hit one ball, and check that impact height stays in its window.`);
- const list=cur();$('src').textContent=list.length?`${sample?'Sample session':'Your session'}, ${list.length} shots. Sliders fine-tune it.`:'Example swing. Set your own numbers below, or paste your shots.';
+ const list=cur();$('src').textContent=sum?'Your session, from TrackMan averages and deltas. Sliders fine-tune it.':list.length?`${sample?'Sample session':'Your session'}, ${list.length} shots. Sliders fine-tune it.`:'Example swing. Set your own numbers below, or paste your shots.';
  score(list);draw();save()}
-function score(list){if(!list.length){$('score').innerHTML='';return}
+function score(list){if(sum){$('score').innerHTML='<table><thead><tr><th>Number</th><th>Average</th><th>Delta</th><th>Window</th></tr></thead><tbody>'+[['aa','Attack angle','°'],['lp','Low point',' in'],['ih','Impact height',' mm'],['dl','Dynamic loft','°']].filter(([k])=>sum.avg[k]!==null).map(([k,n,u])=>`<tr><td>${n}</td><td>${sum.avg[k].toFixed(1)}${u}</td><td>${sum.delta[k]===null?'':Math.abs(sum.delta[k]).toFixed(1)}</td><td>${B.T[k].map(v=>v.toFixed(1)).join(' to ')}</td></tr>`).join('')+'</tbody></table>';return}
+ if(!list.length){$('score').innerHTML='';return}
  const rows=[['aa','Attack angle','°'],['lp','Low point',' in'],['ih','Impact height',' mm'],['dl','Dynamic loft','°']].map(([k,n,u])=>{const v=vals(list,k);if(!v.length)return'';const[a,b]=B.T[k],ok=v.filter(x=>x>=a-.05&&x<=b+.05).length;return`<tr><td>${n}</td><td>${mean(v).toFixed(1)}${u}</td><td>${a.toFixed(1)} to ${b.toFixed(1)}</td><td>${ok} of ${v.length}</td></tr>`}).join('');
  $('score').innerHTML=`<table><thead><tr><th>Number</th><th>Average</th><th>Window</th><th>In window</th></tr></thead><tbody>${rows}</tbody></table>`}
 function load(t,isSample,wantClub,keep){
  const p=parse(t);if(p.err){$('msg').textContent=p.err;return}
+ sum=null;const full=p.shots.filter(o=>o.lp!==null&&o.ih!==null).length;
+ if(p.avg&&p.delta&&full<5){if(p.avg.aa>-.5){$('msg').textContent='This session averages level or up on the ball. This tool is for irons hit down off the turf.';return}
+  sum=p;shots=null;text=t;sample=false;$('pickclub').hidden=true;const f=fitSum(S,p.avg,p.delta);if(!keep)S=f.S;pt=null;
+  $('msg').textContent='Read the Avg and Delta rows.'+(f.depth?'':' No impact height, so arc depth still comes from the sliders.');if(!keep)calc();return}
  const n={};p.shots.forEach(o=>n[o.club]=(n[o.club]||0)+1);const names=Object.keys(n).sort((a,b)=>n[b]-n[a]),c=n[wantClub]?wantClub:names[0],list=p.shots.filter(o=>o.club===c);
  $('pickclub').hidden=names.length<2;$('club').innerHTML=names.map(x=>`<option value="${esc(x)}">${esc(x||'No club')} (${n[x]})</option>`).join('');$('club').value=c;
  if(list.length<5){$('msg').textContent=`Only ${list.length} shots for this club. It needs at least 5, and 15 is better.`;shots=null;if(!keep)calc();return}
@@ -205,14 +219,14 @@ const preset={low:{sl:1.9,sd:1.5},dep:{sl:.5,sd:4.5},both:{sl:1.5,sd:3.5}};
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{Object.assign(S,preset[b.dataset.p]);calc()});
 let raf=0;for(const[k]of F)$(k).addEventListener('input',e=>{const v=+e.target.value;
  if(k==='aa'){const R=radius(S);S.aa=v;S.lp=Math.min(9,Math.max(.5,R*Math.tan(-v*rad)/IN))}else S[k]=v;cancelAnimationFrame(raf);raf=requestAnimationFrame(calc)});
-for(const k of['lie','mud'])$(k).onchange=e=>{S[k]=+e.target.value;if(k==='lie'&&shots)S=fit(S,cur()).S;calc()};
-$('none').onclick=()=>{S={...D};shots=null;text='';club='';sample=false;pt=null;$('paste').value='';$('msg').textContent='';$('pickclub').hidden=true;calc()};
+for(const k of['lie','mud'])$(k).onchange=e=>{S[k]=+e.target.value;if(k==='lie'){if(shots)S=fit(S,cur()).S;else if(sum)S=fitSum(S,sum.avg,sum.delta).S}calc()};
+$('none').onclick=()=>{S={...D};shots=null;club='';$('paste').value=MINE;load(MINE,false)};
 $('use').onclick=()=>load($('paste').value,false);$('club').onchange=e=>load(text,sample,e.target.value);$('paste').oninput=save;
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();$('paste').value=t;load(t,false);e.target.value=''};
 $('sample').onclick=()=>{let t='Club,Club Speed [mph],Attack Angle [deg],Dyn. Loft [deg],Low Point Distance [in],Impact Height [mm]\n';const z=[.3,-1.2,.8,-.4,1.6,-.7,.1,1.1,-1.8,.5,-.2,.9,-1,.6,-.5,1.3,-.1,-1.4];z.forEach((v,i)=>{const lp=5+1.5*v,aa=-Math.atan(lp/68)/rad,e=z[(i+7)%18];t+=`7 Iron,${(81+z[(i+3)%18]).toFixed(1)},${aa.toFixed(1)},${(25-.5*v).toFixed(1)},${lp.toFixed(1)}A,${(-6+2*e-1.6*v).toFixed(0)}\n`});$('paste').value=t;load(t,true)};
 $('map').onclick=e=>{const b=$('map').getBoundingClientRect(),dx=((e.clientX-b.left)/b.width-.5)*10.25,dy=(.5-(e.clientY-b.top)/b.height)*25;pt=[dx,dy];const k=strike(B.c,B.h+dy,dx*IN),n={good:'Good',thin:'Thin',fat:'Fat',miss:'Topped'}[kind(k,S.mud)];$('pick').textContent=n+(k.groove>=1?`, groove ${k.groove.toFixed(1)}`:'')+`, ${k.v.toFixed(1)} cm³ turf`;draw()};
 function start(d){let s=d&&d.S?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
- if(s&&s.S){S={...D,...s.S};$('paste').value=s.pasted||'';if(s.text)load(s.text,s.sample,s.club,true)}calc();
+ const old=s&&s.S&&!s.text&&s.S.cs===80&&s.S.aa===-4&&!s.S.kc;if(!s||!s.S||old){$('paste').value=MINE;load(MINE,false)}else{S={...D,...s.S};$('paste').value=s.pasted||'';if(s.text)load(s.text,s.sample,s.club,true)}calc();
  const ro=new ResizeObserver(()=>draw());ro.observe($('map'));document.fonts?.ready.then(draw)}
 const hot=window.claude?.hot;hot?.snapshot?.(state);hot?.ready?hot.ready(start):start(hot?.data??{});
 }
